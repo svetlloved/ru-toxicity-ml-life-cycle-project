@@ -14,3 +14,6 @@ mlruns/
 mlartifacts/
 *.db*
 .airflow/
+.cache/
+tracking/
+logs/
