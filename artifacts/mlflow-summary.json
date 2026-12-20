@@ -48,8 +48,7 @@
         "holdout.accuracy": 0.8964013086150491
       },
       "tags": {
-        "mlflow.user": "rkorst",
-        "mlflow.source.name": "/Users/rkorst/Documents/ru-toxicity/toxicity/pipeline.py",
+        "mlflow.source.name": "toxicity/pipeline.py",
         "mlflow.source.type": "LOCAL",
         "mlflow.source.git.commit": "4ff2c01bfcc9b19ed25e8f720d20d61cf84b2ae1",
         "mlflow.source.git.branch": "main",
@@ -139,8 +138,7 @@
         "holdout.accuracy": 0.8931297709923665
       },
       "tags": {
-        "mlflow.user": "rkorst",
-        "mlflow.source.name": "/Users/rkorst/Documents/ru-toxicity/toxicity/pipeline.py",
+        "mlflow.source.name": "toxicity/pipeline.py",
         "mlflow.source.type": "LOCAL",
         "mlflow.source.git.commit": "4ff2c01bfcc9b19ed25e8f720d20d61cf84b2ae1",
         "mlflow.source.git.branch": "main",

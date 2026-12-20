@@ -1,0 +1,35 @@
+{
+  "active_release": {
+    "model_dir": "release/models/baseline-dc1d46fa7d7f70ea725d/weights",
+    "version": "baseline-v1-c87def105747",
+    "model": "baseline",
+    "run_id": "c87def10574743d3ba6d2b0242ac78c7",
+    "experiment_id": "1",
+    "model_sha256": "dc1d46fa7d7f70ea725dce6ff0e6e9e66a93d9306deae12620c1c7cb680a7dbc",
+    "registry": "ru-toxicity",
+    "registry_version": "3",
+    "eval_sha256": "340d6ac6d06757453ec352d6e49339cdf6b1e8a27e442e924a6a9d328e71dd85",
+    "macro_f1": 0.746031746031746,
+    "code_commit": "4ff2c01bfcc9b19ed25e8f720d20d61cf84b2ae1"
+  },
+  "simulated_regression": [
+    {
+      "action": "validate",
+      "exit_code": 1,
+      "active_unchanged": true,
+      "message": "Выпуск заблокирован: {'macro_f1': 0.3333333333333333, 'confusion': [[8, 0], [8, 0]], 'valid_rejected': 0, 'invalid_ok': 4, 'invalid_count': 4, 'passed': False}"
+    },
+    {
+      "action": "publish",
+      "exit_code": 1,
+      "active_unchanged": true,
+      "message": "Маркер успешной валидации отсутствует"
+    }
+  ],
+  "repeat_publish": {
+    "exit_code": 0,
+    "active_sha256": "ce2db79c57dd6b9d5dc1046dc8518a5668738f2aeae65e181c9975c8e3b7bd52",
+    "release_unchanged": true,
+    "new_registry_versions": 0
+  }
+}

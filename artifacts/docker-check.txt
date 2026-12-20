@@ -1,0 +1,3 @@
+Команда: docker build --check --build-arg MODEL=baseline .
+Результат BuildKit: Check complete, no warnings found.
+Сборка образа и контейнерный smoke-test ожидают свободного места на хосте.

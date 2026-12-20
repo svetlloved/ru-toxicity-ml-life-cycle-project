@@ -24,7 +24,7 @@ export AIRFLOW__CORE__DAGS_FOLDER="$PWD/dags"
 export AIRFLOW__CORE__LOAD_EXAMPLES=False
 
 .venv-airflow/bin/airflow db migrate
-.venv-airflow/bin/airflow dags show toxicity_release --save .airflow/dag.dot
+.venv-airflow/bin/airflow tasks list toxicity_release --tree
 .venv-airflow/bin/airflow dags test toxicity_release
 .venv-airflow/bin/airflow dags test toxicity_release --conf '{"simulate_regression":true}'
 .venv-airflow/bin/airflow dags test toxicity_release
@@ -33,3 +33,11 @@ export AIRFLOW__CORE__LOAD_EXAMPLES=False
 Во втором запуске ожидается ошибка `validate`. Параметр включает сохранённый сценарий с постоянным прогнозом «нейтральный» для содержательных входов. Выпуск должен блокироваться при macro-F1 0,333. Обе реальные модели при этом проходят обычную оценку, их отчёты сохраняются отдельно от сценария.
 
 При ошибке загрузки DAG используйте `.venv-airflow/bin/airflow dags list-import-errors`. Полные локальные логи сохраняются под `.airflow/logs/`.
+
+Проверку трёх сценариев с утверждениями о состояниях задач можно запустить одной командой из корня:
+
+```bash
+PYTHONPATH="$PWD" .venv-airflow/bin/python orchestration/smoke.py
+```
+
+Скрипт сохраняет `artifacts/airflow-smoke.json` после успешной проверки всех сценариев. На машине проекта установка Airflow прервалась на защитном пороге диска. Сейчас подтверждён локальный CLI pipeline, включая блокировку и повтор. [Подтверждение](../artifacts/pipeline-smoke.json)

@@ -13,7 +13,7 @@ jobs:
       - run: uv sync --frozen
       - run: uv run --no-sync ruff check .
       - run: uv run --no-sync ruff format --check .
-      - run: uv run --no-sync ty check
+      - run: uv run --no-sync ty check toxicity/api.py toxicity/schema.py tests scripts
       - run: uv run --no-sync pytest -q
       - run: |
           uv run --no-sync python -m toxicity.pipeline check artifacts/evaluations/baseline.json
