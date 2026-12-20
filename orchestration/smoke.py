@@ -1,0 +1,61 @@
+import hashlib
+import json
+from pathlib import Path
+
+from dags.toxicity_release import dag
+from toxicity import pipeline
+
+CURRENT = Path("release/current.json")
+
+
+def run(conf: dict) -> dict:
+    before = pipeline.read(CURRENT) if CURRENT.exists() else None
+    outcome = dag.test(run_conf=conf)
+    result = {
+        "config": conf,
+        "run_id": outcome.run_id,
+        "state": outcome.state,
+        "tasks": {task.task_id: task.state for task in outcome.get_task_instances()},
+        "before": before,
+        "after": pipeline.read(CURRENT),
+    }
+    token = hashlib.sha256(outcome.run_id.encode()).hexdigest()[:20]
+    reports = Path(".pipeline/airflow") / token / "reports"
+    result["evaluations"] = {
+        p.stem: {
+            key: pipeline.read(p)[key]
+            for key in ("run_id", "model_sha256", "eval_sha256", "metrics")
+        }
+        for p in sorted(reports.glob("*.json"))
+    }
+    return result
+
+
+def main() -> None:
+    initial = pipeline.read(CURRENT) if CURRENT.exists() else None
+    try:
+        success = run({})
+        blocked = run({"simulate_regression": True})
+        repeat = run({})
+        assert success["state"] == repeat["state"] == "success"
+        assert blocked["state"] == "failed"
+        assert blocked["tasks"]["validate"] == "failed"
+        assert blocked["tasks"]["publish"] == "upstream_failed"
+        assert blocked["before"] == blocked["after"] == success["after"]
+        assert repeat["after"]["model_sha256"] == success["after"]["model_sha256"]
+        assert repeat["after"]["model_dir"] == success["after"]["model_dir"]
+        result = {
+            "dag_id": dag.dag_id,
+            "schedule": None,
+            "downstream": {task.task_id: sorted(task.downstream_task_ids) for task in dag.tasks},
+            "runs": [success, blocked, repeat],
+        }
+    finally:
+        if initial is not None:
+            pipeline.activate(initial)
+    print(json.dumps(result, indent=2, ensure_ascii=False))
+    pipeline.write(Path("artifacts/airflow-smoke.json"), result)
+
+
+if __name__ == "__main__":
+    main()

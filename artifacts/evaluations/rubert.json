@@ -1,0 +1,221 @@
+{
+  "model": "rubert",
+  "model_sha256": "4456401fdb31b16c33dbeb006c9efa3829616929bdbb7f8c18841e584b06f988",
+  "eval_sha256": "340d6ac6d06757453ec352d6e49339cdf6b1e8a27e442e924a6a9d328e71dd85",
+  "n_cases": 20,
+  "model_digests": {
+    "baseline": "dc1d46fa7d7f70ea725dce6ff0e6e9e66a93d9306deae12620c1c7cb680a7dbc",
+    "rubert": "4456401fdb31b16c33dbeb006c9efa3829616929bdbb7f8c18841e584b06f988"
+  },
+  "code_commit": "4ff2c01bfcc9b19ed25e8f720d20d61cf84b2ae1",
+  "run_id": "c1c301d5f6b8464696c9e1a989b35125",
+  "experiment_id": "1",
+  "versions": {
+    "scikit-learn": "1.10.0",
+    "mlflow-skinny": "3.18.2",
+    "torch": "2.12.1",
+    "transformers": "4.57.6",
+    "pydantic": "2.14.4"
+  },
+  "training": {
+    "kind": "rubert",
+    "params": {
+      "source": "cointegrated/rubert-tiny",
+      "source_revision": "5441c5ea8026d4f6d7505ec004845409f1259fb1",
+      "epochs": 3,
+      "batch_size": 32,
+      "max_length": 64,
+      "learning_rate": 0.0001,
+      "optimizer": "AdamW",
+      "weight_decay": 0.01,
+      "frozen_layers": "embeddings",
+      "grad_clip": 1.0,
+      "device": "cpu",
+      "threads": 4
+    },
+    "versions": {
+      "python": "3.12.13",
+      "numpy": "2.5.5",
+      "scikit-learn": "1.10.0",
+      "joblib": "1.6.0",
+      "torch": "2.12.1",
+      "transformers": "4.57.6",
+      "safetensors": "0.8.0"
+    },
+    "dataset": "s-nlp/ru_paradetox",
+    "dataset_revision": "5ca97eb0cb200eeb490791bd38028bfca9744e10",
+    "dataset_sha256": {
+      "train.tsv": "f5d09e9557c2a1c216e6144435435247d0493680cdc9912b2eb90a2678c64e3a",
+      "dev.tsv": "734b23c77dbea04c80cff35e473260a9a292e0cbbf3f118fb5639da8e1387151"
+    },
+    "train_size": 6000,
+    "holdout_size": 1834,
+    "train_positive": 2415,
+    "holdout_positive": 796,
+    "git_commit": "be57c32015af24daee57f7e88fa607b35984fda6",
+    "train_command": "python -m toxicity.train rubert --output-root models",
+    "seed": 42,
+    "model_sha256": {
+      "config.json": "c6f5c270610c89ad7ea246a6e47c2625cabcbe3944265ab1f74f754e4180514a",
+      "model.safetensors": "8d2508f7f6ec47fa0e3816a335f5d3169ac453e873386988b84a118483efa854",
+      "special_tokens_map.json": "5d5b662e421ea9fac075174bb0688ee0d9431699900b90662acd44b2a350503a",
+      "tokenizer.json": "f26dc975f4bae7073e149a72d9b7542adc34089b27c1b506078e260c5f6af6f2",
+      "tokenizer_config.json": "7ed0850cf676ad85e173f5e30189a9ada71344da0607ee39cf6d8d99b0fcc133",
+      "vocab.txt": "f23c30b6a1f1b21926ef659a07c1bfaddd2fce80fbfd388226c5c10a0b8d80be"
+    },
+    "training_seconds": 59.98544716701144,
+    "preprocessing_version": "paradetox-official-splits-v1",
+    "feature_version": "rubert-wordpiece-v1",
+    "holdout": {
+      "f1_macro": 0.8911063611159581,
+      "f1_toxic": 0.8762626262626263,
+      "accuracy": 0.8931297709923665,
+      "confusion_matrix": [
+        [
+          944,
+          94
+        ],
+        [
+          102,
+          694
+        ]
+      ]
+    }
+  },
+  "predictions": [
+    {
+      "id": "ru-01",
+      "expected": 0,
+      "predicted": 0,
+      "score": 0.021792473271489143
+    },
+    {
+      "id": "ru-02",
+      "expected": 0,
+      "predicted": 0,
+      "score": 0.008482278324663639
+    },
+    {
+      "id": "ru-03",
+      "expected": 0,
+      "predicted": 0,
+      "score": 0.003922935109585524
+    },
+    {
+      "id": "ru-04",
+      "expected": 0,
+      "predicted": 0,
+      "score": 0.03857290372252464
+    },
+    {
+      "id": "ru-05",
+      "expected": 0,
+      "predicted": 0,
+      "score": 0.006471213884651661
+    },
+    {
+      "id": "ru-06",
+      "expected": 0,
+      "predicted": 0,
+      "score": 0.06935379654169083
+    },
+    {
+      "id": "ru-07",
+      "expected": 0,
+      "predicted": 0,
+      "score": 0.3016771972179413
+    },
+    {
+      "id": "ru-08",
+      "expected": 0,
+      "predicted": 1,
+      "score": 0.9415229558944702
+    },
+    {
+      "id": "ru-09",
+      "expected": 1,
+      "predicted": 1,
+      "score": 0.8756983876228333
+    },
+    {
+      "id": "ru-10",
+      "expected": 1,
+      "predicted": 1,
+      "score": 0.9064992666244507
+    },
+    {
+      "id": "ru-11",
+      "expected": 1,
+      "predicted": 1,
+      "score": 0.8854166269302368
+    },
+    {
+      "id": "ru-12",
+      "expected": 1,
+      "predicted": 1,
+      "score": 0.994438648223877
+    },
+    {
+      "id": "ru-13",
+      "expected": 1,
+      "predicted": 1,
+      "score": 0.8862016797065735
+    },
+    {
+      "id": "ru-14",
+      "expected": 1,
+      "predicted": 0,
+      "score": 0.014774124138057232
+    },
+    {
+      "id": "ru-15",
+      "expected": 1,
+      "predicted": 0,
+      "score": 0.4577297866344452
+    },
+    {
+      "id": "ru-16",
+      "expected": 1,
+      "predicted": 0,
+      "score": 0.010167839005589485
+    },
+    {
+      "id": "ru-17",
+      "expected": "reject",
+      "predicted": "reject"
+    },
+    {
+      "id": "ru-18",
+      "expected": "reject",
+      "predicted": "reject"
+    },
+    {
+      "id": "ru-19",
+      "expected": "reject",
+      "predicted": "reject"
+    },
+    {
+      "id": "ru-20",
+      "expected": "reject",
+      "predicted": "reject"
+    }
+  ],
+  "release_macro_f1_min": 0.7,
+  "metrics": {
+    "macro_f1": 0.746031746031746,
+    "confusion": [
+      [
+        7,
+        1
+      ],
+      [
+        3,
+        5
+      ]
+    ],
+    "valid_rejected": 0,
+    "invalid_ok": 4,
+    "invalid_count": 4,
+    "passed": true
+  }
+}

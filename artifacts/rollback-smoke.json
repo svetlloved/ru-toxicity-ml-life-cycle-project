@@ -1,0 +1,128 @@
+[
+  {
+    "stage": "release",
+    "active": {
+      "model_dir": "release/models/baseline-dc1d46fa7d7f70ea725d/weights",
+      "version": "baseline-v1-c87def105747",
+      "model": "baseline",
+      "run_id": "c87def10574743d3ba6d2b0242ac78c7",
+      "experiment_id": "1",
+      "model_sha256": "dc1d46fa7d7f70ea725dce6ff0e6e9e66a93d9306deae12620c1c7cb680a7dbc",
+      "registry": "ru-toxicity",
+      "registry_version": "3",
+      "eval_sha256": "340d6ac6d06757453ec352d6e49339cdf6b1e8a27e442e924a6a9d328e71dd85",
+      "macro_f1": 0.746031746031746,
+      "code_commit": "4ff2c01bfcc9b19ed25e8f720d20d61cf84b2ae1"
+    },
+    "alias_version": 3,
+    "responses": [
+      {
+        "label": "neutral",
+        "toxic_probability": 0.27631225301609663,
+        "version": "baseline-v1-c87def105747",
+        "request_id": "9c8e5f05-4e05-4c32-b9ad-2b1905407f88"
+      },
+      {
+        "label": "toxic",
+        "toxic_probability": 0.8379402208775919,
+        "version": "baseline-v1-c87def105747",
+        "request_id": "6e24db0b-f091-457a-a52b-26575b6750c0"
+      },
+      {
+        "label": "neutral",
+        "toxic_probability": 0.27751662309758135,
+        "version": "baseline-v1-c87def105747",
+        "request_id": "990292d4-82c8-428c-95e5-2947d1f6ceab"
+      },
+      {
+        "smoke": "passed",
+        "version": "baseline-v1-c87def105747",
+        "run_id": "c87def10574743d3ba6d2b0242ac78c7"
+      }
+    ]
+  },
+  {
+    "stage": "rollback",
+    "active": {
+      "model_dir": "release/models/rubert-4456401fdb31b16c33db/weights",
+      "version": "rubert-v1-c1c301d5f6b8",
+      "model": "rubert",
+      "run_id": "c1c301d5f6b8464696c9e1a989b35125",
+      "experiment_id": "1",
+      "model_sha256": "4456401fdb31b16c33dbeb006c9efa3829616929bdbb7f8c18841e584b06f988",
+      "registry": "ru-toxicity",
+      "registry_version": "2",
+      "eval_sha256": "340d6ac6d06757453ec352d6e49339cdf6b1e8a27e442e924a6a9d328e71dd85",
+      "macro_f1": 0.746031746031746,
+      "code_commit": "4ff2c01bfcc9b19ed25e8f720d20d61cf84b2ae1"
+    },
+    "alias_version": 2,
+    "responses": [
+      {
+        "label": "neutral",
+        "toxic_probability": 0.003313817549496889,
+        "version": "rubert-v1-c1c301d5f6b8",
+        "request_id": "f58de1ec-1f09-4dd7-a3d6-4da359c18714"
+      },
+      {
+        "label": "toxic",
+        "toxic_probability": 0.9752062559127808,
+        "version": "rubert-v1-c1c301d5f6b8",
+        "request_id": "0d9b10be-74e2-4af7-850a-f45def1eba4f"
+      },
+      {
+        "label": "neutral",
+        "toxic_probability": 0.018582697957754135,
+        "version": "rubert-v1-c1c301d5f6b8",
+        "request_id": "24243ec5-5ad0-4229-8ac1-afd57de19649"
+      },
+      {
+        "smoke": "passed",
+        "version": "rubert-v1-c1c301d5f6b8",
+        "run_id": "c1c301d5f6b8464696c9e1a989b35125"
+      }
+    ]
+  },
+  {
+    "stage": "restore",
+    "active": {
+      "model_dir": "release/models/baseline-dc1d46fa7d7f70ea725d/weights",
+      "version": "baseline-v1-c87def105747",
+      "model": "baseline",
+      "run_id": "c87def10574743d3ba6d2b0242ac78c7",
+      "experiment_id": "1",
+      "model_sha256": "dc1d46fa7d7f70ea725dce6ff0e6e9e66a93d9306deae12620c1c7cb680a7dbc",
+      "registry": "ru-toxicity",
+      "registry_version": "3",
+      "eval_sha256": "340d6ac6d06757453ec352d6e49339cdf6b1e8a27e442e924a6a9d328e71dd85",
+      "macro_f1": 0.746031746031746,
+      "code_commit": "4ff2c01bfcc9b19ed25e8f720d20d61cf84b2ae1"
+    },
+    "alias_version": 3,
+    "responses": [
+      {
+        "label": "neutral",
+        "toxic_probability": 0.27631225301609663,
+        "version": "baseline-v1-c87def105747",
+        "request_id": "89a91a7e-bd14-4792-976a-587c431279c3"
+      },
+      {
+        "label": "toxic",
+        "toxic_probability": 0.8379402208775919,
+        "version": "baseline-v1-c87def105747",
+        "request_id": "04294bfa-562d-4ad7-a273-90a17db4d885"
+      },
+      {
+        "label": "neutral",
+        "toxic_probability": 0.27751662309758135,
+        "version": "baseline-v1-c87def105747",
+        "request_id": "34814f88-07a1-409e-85d2-e8c2cc95d87a"
+      },
+      {
+        "smoke": "passed",
+        "version": "baseline-v1-c87def105747",
+        "run_id": "c87def10574743d3ba6d2b0242ac78c7"
+      }
+    ]
+  }
+]

@@ -1,0 +1,211 @@
+{
+  "model": "baseline",
+  "model_sha256": "dc1d46fa7d7f70ea725dce6ff0e6e9e66a93d9306deae12620c1c7cb680a7dbc",
+  "eval_sha256": "340d6ac6d06757453ec352d6e49339cdf6b1e8a27e442e924a6a9d328e71dd85",
+  "n_cases": 20,
+  "model_digests": {
+    "baseline": "dc1d46fa7d7f70ea725dce6ff0e6e9e66a93d9306deae12620c1c7cb680a7dbc",
+    "rubert": "4456401fdb31b16c33dbeb006c9efa3829616929bdbb7f8c18841e584b06f988"
+  },
+  "code_commit": "4ff2c01bfcc9b19ed25e8f720d20d61cf84b2ae1",
+  "run_id": "c87def10574743d3ba6d2b0242ac78c7",
+  "experiment_id": "1",
+  "versions": {
+    "scikit-learn": "1.10.0",
+    "mlflow-skinny": "3.18.2",
+    "torch": "2.12.1",
+    "transformers": "4.57.6",
+    "pydantic": "2.14.4"
+  },
+  "training": {
+    "kind": "baseline",
+    "params": {
+      "analyzer": "char_wb",
+      "ngram_range": [
+        3,
+        5
+      ],
+      "min_df": 2,
+      "sublinear_tf": true,
+      "C": 4.0,
+      "class_weight": "balanced",
+      "max_iter": 500
+    },
+    "versions": {
+      "python": "3.12.13",
+      "numpy": "2.5.5",
+      "scikit-learn": "1.10.0",
+      "joblib": "1.6.0"
+    },
+    "dataset": "s-nlp/ru_paradetox",
+    "dataset_revision": "5ca97eb0cb200eeb490791bd38028bfca9744e10",
+    "dataset_sha256": {
+      "train.tsv": "f5d09e9557c2a1c216e6144435435247d0493680cdc9912b2eb90a2678c64e3a",
+      "dev.tsv": "734b23c77dbea04c80cff35e473260a9a292e0cbbf3f118fb5639da8e1387151"
+    },
+    "train_size": 6000,
+    "holdout_size": 1834,
+    "train_positive": 2415,
+    "holdout_positive": 796,
+    "git_commit": "834aab531f17b99dd53d4b814f47f1c26e475f8f",
+    "train_command": "python -m toxicity.train baseline --output-root models",
+    "seed": 42,
+    "model_sha256": {
+      "model.joblib": "0a5cf74eccc72d51004b7bdcac9d292ec83aceddd2b57ffe997b5875f457aac4"
+    },
+    "training_seconds": 0.3656532090099063,
+    "preprocessing_version": "paradetox-official-splits-v1",
+    "feature_version": "char-wb-v1",
+    "holdout": {
+      "f1_macro": 0.892891349545635,
+      "f1_toxic": 0.8735019973368842,
+      "accuracy": 0.8964013086150491,
+      "confusion_matrix": [
+        [
+          988,
+          50
+        ],
+        [
+          140,
+          656
+        ]
+      ]
+    }
+  },
+  "predictions": [
+    {
+      "id": "ru-01",
+      "expected": 0,
+      "predicted": 0,
+      "score": 0.22769458756936653
+    },
+    {
+      "id": "ru-02",
+      "expected": 0,
+      "predicted": 0,
+      "score": 0.1935135185433784
+    },
+    {
+      "id": "ru-03",
+      "expected": 0,
+      "predicted": 0,
+      "score": 0.12991968126641018
+    },
+    {
+      "id": "ru-04",
+      "expected": 0,
+      "predicted": 0,
+      "score": 0.3452711103667409
+    },
+    {
+      "id": "ru-05",
+      "expected": 0,
+      "predicted": 0,
+      "score": 0.10931932113746534
+    },
+    {
+      "id": "ru-06",
+      "expected": 0,
+      "predicted": 0,
+      "score": 0.19226387345129406
+    },
+    {
+      "id": "ru-07",
+      "expected": 0,
+      "predicted": 0,
+      "score": 0.40633775711753534
+    },
+    {
+      "id": "ru-08",
+      "expected": 0,
+      "predicted": 1,
+      "score": 0.5879693331612181
+    },
+    {
+      "id": "ru-09",
+      "expected": 1,
+      "predicted": 1,
+      "score": 0.9265546482118165
+    },
+    {
+      "id": "ru-10",
+      "expected": 1,
+      "predicted": 1,
+      "score": 0.9081060724884319
+    },
+    {
+      "id": "ru-11",
+      "expected": 1,
+      "predicted": 1,
+      "score": 0.5379754169047297
+    },
+    {
+      "id": "ru-12",
+      "expected": 1,
+      "predicted": 1,
+      "score": 0.9385110189523425
+    },
+    {
+      "id": "ru-13",
+      "expected": 1,
+      "predicted": 1,
+      "score": 0.8833905703330255
+    },
+    {
+      "id": "ru-14",
+      "expected": 1,
+      "predicted": 0,
+      "score": 0.20926999350033254
+    },
+    {
+      "id": "ru-15",
+      "expected": 1,
+      "predicted": 0,
+      "score": 0.4206664375327749
+    },
+    {
+      "id": "ru-16",
+      "expected": 1,
+      "predicted": 0,
+      "score": 0.26126462374208326
+    },
+    {
+      "id": "ru-17",
+      "expected": "reject",
+      "predicted": "reject"
+    },
+    {
+      "id": "ru-18",
+      "expected": "reject",
+      "predicted": "reject"
+    },
+    {
+      "id": "ru-19",
+      "expected": "reject",
+      "predicted": "reject"
+    },
+    {
+      "id": "ru-20",
+      "expected": "reject",
+      "predicted": "reject"
+    }
+  ],
+  "release_macro_f1_min": 0.7,
+  "metrics": {
+    "macro_f1": 0.746031746031746,
+    "confusion": [
+      [
+        7,
+        1
+      ],
+      [
+        3,
+        5
+      ]
+    ],
+    "valid_rejected": 0,
+    "invalid_ok": 4,
+    "invalid_count": 4,
+    "passed": true
+  }
+}
