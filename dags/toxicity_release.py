@@ -6,7 +6,7 @@ from pathlib import Path
 
 from airflow import DAG  # ty: ignore[import-not-found]
 from airflow.models.param import Param  # ty: ignore[import-not-found]
-from airflow.operators.python import PythonOperator  # ty: ignore[import-not-found]
+from airflow.operators.python import PythonOperator, get_current_context  # ty: ignore[import-not-found]
 
 ROOT = Path(__file__).resolve().parents[1]
 PYTHON = Path(os.getenv("TOXICITY_PYTHON", ROOT / ".venv/bin/python"))
@@ -32,23 +32,26 @@ def pipeline(context: dict, *args: str) -> str:
     return run.stdout.strip()
 
 
-def prepare(**context) -> None:
-    pipeline(context, "prepare")
+def prepare() -> None:
+    pipeline(get_current_context(), "prepare")
 
 
-def evaluate(**context) -> None:
+def evaluate() -> None:
+    context = get_current_context()
     for model in ("baseline", "rubert"):
         pipeline(context, "evaluate", model)
 
 
-def validate(**context) -> str:
+def validate() -> str:
+    context = get_current_context()
     if context["params"]["simulate_regression"]:
         pipeline(context, "check", "eval/regression.json")
         raise RuntimeError("Искусственная регрессия неожиданно прошла gate")
     return pipeline(context, "select", context["params"]["model"])
 
 
-def publish(**context) -> None:
+def publish() -> None:
+    context = get_current_context()
     model = context["ti"].xcom_pull(task_ids="validate")
     pipeline(context, "publish", model)
 
