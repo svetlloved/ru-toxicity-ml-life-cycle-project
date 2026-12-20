@@ -1,6 +1,6 @@
 # Паспорт проекта
 
-**Версия** — `v1.0.0`. Локальный Git-репозиторий `ru-toxicity`, ветка `main`. Вариант В. Модератор русскоязычных комментариев получает метку для постановки в очередь ручной проверки. Публикация и удаление комментария остаются решениями модератора.
+**Версия** — `v1.0.0`, проверенный снимок `verified-v1.0.0`. Локальный Git-репозиторий `ru-toxicity`, ветка `main`. Вариант В. Модератор русскоязычных комментариев получает метку для постановки в очередь ручной проверки. Публикация и удаление комментария остаются решениями модератора.
 
 ## Происхождение
 
@@ -25,9 +25,9 @@
 
 Эксперимент MLflow `Russian toxicity`, ID `1`. Бейзлайн `c87def10574743d3ba6d2b0242ac78c7`, Registry `ru-toxicity/3`, релиз `baseline-v1-c87def105747`, алиас `champion`. Кандидат `c1c301d5f6b8464696c9e1a989b35125`, Registry `ru-toxicity/2`. Отчёт оценки, метаданные обучения и версия контрольного набора сохранены в артефактах runs. [Сведения из MLflow](artifacts/mlflow-summary.json)
 
-Pipeline `prepare → evaluate → validate → publish` принимает готовые веса и фиксированный eval. Airflow DAG `toxicity_release`, ручной запуск. Запуск DAG ожидает установки Airflow: на ноутбуке сработал защитный порог свободного места. CLI pipeline подтвердил успешный выпуск, отказ синтетической версии и повторную публикацию с неизменным Registry ID. [Инструкция Airflow](docs/airflow.md) · [Проверка pipeline](artifacts/pipeline-smoke.json)
+Pipeline `prepare → evaluate → validate → publish` принимает готовые веса и фиксированный eval. В Airflow 2.10.5 проверен ручной DAG `toxicity_release`. Первый прогон зарегистрировал выпуск с версией 6. Во втором прогоне gate отклонил синтетическую регрессию при macro-F1 0,333, а `publish` получил статус `upstream_failed`. Активный выпуск остался прежним. Третий прогон создал версию 7 с теми же весами. После проверки восстановлен исходный выпуск с версией 3. [Инструкция Airflow](docs/airflow.md) · [Результаты прогонов](artifacts/airflow-smoke.json)
 
-API — `POST /predict`, `GET /health`, `GET /version`. Образ — `ru-toxicity:1`. GitHub Actions проверяет Ruff, ty, pytest и gate на сохранённых прогнозах. Локальные smoke-тесты подтверждают переключение с бейзлайна на RuBERT и возврат. BuildKit проверил Dockerfile. Сборка и контейнерный smoke-test ожидают освобождения места. [Проверка отката](artifacts/rollback-smoke.json) · [Проверка Dockerfile](artifacts/docker-check.txt)
+API — `POST /predict`, `GET /health`, `GET /version`. Образ — `ru-toxicity:1`. GitHub Actions проверяет Ruff, ty, pytest и gate на сохранённых прогнозах. Локальные smoke-тесты подтверждают переключение с бейзлайна на RuBERT и возврат. На Linux arm64 собран и запущен образ `ru-toxicity:1`. Контейнер вернул 200 на `/health`, `/version` и трёх предсказаниях, а пробельный запрос отклонил с кодом 422. Обучение и выпуск воспроизведены из чистого клона. [Откат](artifacts/rollback-smoke.json) · [Docker smoke-test](artifacts/docker-check.txt) · [Чистый клон](artifacts/clean-clone-smoke.json)
 
 ## Эксплуатация
 

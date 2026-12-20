@@ -1,3 +1,16 @@
-Команда: docker build --check --build-arg MODEL=baseline .
-Результат BuildKit: Check complete, no warnings found.
-Сборка образа и контейнерный smoke-test ожидают свободного места на хосте.
+20 декабря 2026 года, 19:31 МСК. Docker Engine 29.2.0, linux/arm64.
+docker build --build-arg MODEL=baseline -t ru-toxicity:1 .
+Сборка завершена с кодом 0. ID образа sha256:488b021e908032a0c4e6466c951b408baccade755e9508b921bf563b7467514a
+docker run --rm -d --name ru-toxicity-smoke-b1 --cpus=2 --memory=2g -p 127.0.0.1::8000 -v "$PWD/release:/app/release:ro" -e RELEASE_FILE=release/history/baseline-v1-c87def105747.json ru-toxicity:1
+docker port ru-toxicity-smoke-b1 8000/tcp
+127.0.0.1:55242
+.venv/bin/python scripts/smoke.py --url http://127.0.0.1:55242 --expect-version baseline-v1-c87def105747
+{"smoke":"passed","version":"baseline-v1-c87def105747","run_id":"c87def10574743d3ba6d2b0242ac78c7"}
+
+Маршрут       HTTP  Результат   Время, мс   request_id
+GET /health   200   ok              0.883   bb21b410-e316-4611-a966-d30bbfc3b8ae
+GET /version  200   baseline        0.363   e10f52b6-fe34-4a07-bc71-16aea3fd2ec4
+POST /predict 200   neutral         2.281   0afcc41d-4697-4240-83d9-5bad56ac6bbd
+POST /predict 200   toxic           1.686   777cc78c-b883-4c06-bb4e-4a000460e4fa
+POST /predict 200   neutral         0.812   48ce0116-047a-42cf-b5c0-8be042eff5cf
+POST /predict 422   пустой ввод     0.223   798725ac-ca31-4e11-b4b7-74f5da789b8c
