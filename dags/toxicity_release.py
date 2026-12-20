@@ -4,9 +4,9 @@ import subprocess
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from airflow import DAG  # ty: ignore[unresolved-import]
-from airflow.models.param import Param  # ty: ignore[unresolved-import]
-from airflow.operators.python import PythonOperator  # ty: ignore[unresolved-import]
+from airflow import DAG  # ty: ignore[import-not-found]
+from airflow.models.param import Param  # ty: ignore[import-not-found]
+from airflow.operators.python import PythonOperator  # ty: ignore[import-not-found]
 
 ROOT = Path(__file__).resolve().parents[1]
 PYTHON = Path(os.getenv("TOXICITY_PYTHON", ROOT / ".venv/bin/python"))

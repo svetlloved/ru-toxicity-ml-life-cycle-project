@@ -30,6 +30,7 @@ def write(path: Path, value) -> None:
     with tempfile.NamedTemporaryFile("w", dir=path.parent, delete=False) as out:
         json.dump(value, out, ensure_ascii=False, indent=2, allow_nan=False)
         out.write("\n")
+    os.chmod(out.name, 0o644)
     os.replace(out.name, path)
 
 
