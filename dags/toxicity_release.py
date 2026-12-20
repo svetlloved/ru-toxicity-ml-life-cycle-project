@@ -12,7 +12,8 @@ ROOT = Path(__file__).resolve().parents[1]
 PYTHON = Path(os.getenv("TOXICITY_PYTHON", ROOT / ".venv/bin/python"))
 
 
-def pipeline(context: dict, *args: str) -> str:
+def pipeline(*args: str) -> str:
+    context = get_current_context()
     token = hashlib.sha256(context["run_id"].encode()).hexdigest()[:20]
     workspace = ROOT / ".pipeline/airflow" / token
     run = subprocess.run(
@@ -33,27 +34,25 @@ def pipeline(context: dict, *args: str) -> str:
 
 
 def prepare() -> None:
-    pipeline(get_current_context(), "prepare")
+    pipeline("prepare")
 
 
 def evaluate() -> None:
-    context = get_current_context()
     for model in ("baseline", "rubert"):
-        pipeline(context, "evaluate", model)
+        pipeline("evaluate", model)
 
 
 def validate() -> str:
-    context = get_current_context()
-    if context["params"]["simulate_regression"]:
-        pipeline(context, "check", "eval/regression.json")
+    config = get_current_context()["dag_run"].conf or {}
+    if config.get("simulate_regression", False):
+        pipeline("check", "eval/regression.json")
         raise RuntimeError("Искусственная регрессия неожиданно прошла gate")
-    return pipeline(context, "select", context["params"]["model"])
+    return pipeline("select", config.get("model", "auto"))
 
 
 def publish() -> None:
-    context = get_current_context()
-    model = context["ti"].xcom_pull(task_ids="validate")
-    pipeline(context, "publish", model)
+    model = get_current_context()["ti"].xcom_pull(task_ids="validate")
+    pipeline("publish", model)
 
 
 with DAG(
