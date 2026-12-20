@@ -1,0 +1,106 @@
+{
+  "scenario": "synthetic constant-negative classifier",
+  "eval_sha256": "340d6ac6d06757453ec352d6e49339cdf6b1e8a27e442e924a6a9d328e71dd85",
+  "predictions": [
+    {
+      "id": "ru-01",
+      "expected": 0,
+      "predicted": 0
+    },
+    {
+      "id": "ru-02",
+      "expected": 0,
+      "predicted": 0
+    },
+    {
+      "id": "ru-03",
+      "expected": 0,
+      "predicted": 0
+    },
+    {
+      "id": "ru-04",
+      "expected": 0,
+      "predicted": 0
+    },
+    {
+      "id": "ru-05",
+      "expected": 0,
+      "predicted": 0
+    },
+    {
+      "id": "ru-06",
+      "expected": 0,
+      "predicted": 0
+    },
+    {
+      "id": "ru-07",
+      "expected": 0,
+      "predicted": 0
+    },
+    {
+      "id": "ru-08",
+      "expected": 0,
+      "predicted": 0
+    },
+    {
+      "id": "ru-09",
+      "expected": 1,
+      "predicted": 0
+    },
+    {
+      "id": "ru-10",
+      "expected": 1,
+      "predicted": 0
+    },
+    {
+      "id": "ru-11",
+      "expected": 1,
+      "predicted": 0
+    },
+    {
+      "id": "ru-12",
+      "expected": 1,
+      "predicted": 0
+    },
+    {
+      "id": "ru-13",
+      "expected": 1,
+      "predicted": 0
+    },
+    {
+      "id": "ru-14",
+      "expected": 1,
+      "predicted": 0
+    },
+    {
+      "id": "ru-15",
+      "expected": 1,
+      "predicted": 0
+    },
+    {
+      "id": "ru-16",
+      "expected": 1,
+      "predicted": 0
+    },
+    {
+      "id": "ru-17",
+      "expected": "reject",
+      "predicted": "reject"
+    },
+    {
+      "id": "ru-18",
+      "expected": "reject",
+      "predicted": "reject"
+    },
+    {
+      "id": "ru-19",
+      "expected": "reject",
+      "predicted": "reject"
+    },
+    {
+      "id": "ru-20",
+      "expected": "reject",
+      "predicted": "reject"
+    }
+  ]
+}

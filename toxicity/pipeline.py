@@ -12,8 +12,8 @@ from pathlib import Path
 from typing import Any
 
 CASES = Path("eval/cases.jsonl")
-REPORTS = Path("artifacts/evaluations")
-STATE = Path(".pipeline")
+REPORTS = Path(os.getenv("TOXICITY_REPORTS", "artifacts/evaluations"))
+STATE = Path(os.getenv("TOXICITY_STATE", ".pipeline"))
 RELEASE = Path("release")
 MODELS = ("baseline", "rubert")
 EXPERIMENT = "Russian toxicity"
@@ -109,6 +109,7 @@ def prepare() -> None:
     manifest = {
         "eval_sha256": sha(CASES),
         "n_cases": len(rows),
+        "model_digests": {name: fingerprint(Path("models") / name) for name in MODELS},
         "code_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
     }
     write(STATE / "prepared.json", manifest)
@@ -158,6 +159,8 @@ def evaluate(name: str) -> None:
     folder = Path("models") / name
     metadata = read(folder / "metadata.json")
     digest = fingerprint(folder)
+    if prepared["model_digests"][name] != digest:
+        raise ValueError("Вес модели изменился после prepare")
     predictions = infer(load_model(folder), cases())
     if fingerprint(folder) != digest:
         raise ValueError("Модель изменилась во время оценки")
@@ -222,6 +225,19 @@ def validate_stage(name: str) -> dict:
     return scores
 
 
+def select(requested: str) -> str:
+    if requested != "auto":
+        return requested
+    eligible = []
+    for name in MODELS:
+        report = read(REPORTS / f"{name}.json")
+        if metrics(report)["passed"]:
+            eligible.append((report["training"]["holdout"]["f1_macro"], name))
+    if not eligible:
+        raise ValueError("Выпуск заблокирован: обе модели не прошли gate")
+    return max(eligible)[1]
+
+
 def activate(entry: dict) -> None:
     weights = Path(entry["model_dir"])
     if fingerprint(weights) != entry["model_sha256"]:
@@ -248,7 +264,7 @@ def publish(name: str) -> dict:
         raise ValueError("Модель не соответствует отчёту")
     run_id = report["run_id"]
     release_id = f"{name}-v1-{run_id[:12]}"
-    dest = RELEASE / "models" / release_id
+    dest = RELEASE / "models" / f"{name}-{digest[:20]}"
     dest.parent.mkdir(parents=True, exist_ok=True)
     if not dest.exists():
         with tempfile.TemporaryDirectory(dir=dest.parent) as temp:
@@ -259,7 +275,6 @@ def publish(name: str) -> dict:
             write(
                 bundle / "MLmodel",
                 {
-                    "run_id": run_id,
                     "flavors": {
                         "ru_toxicity": {"loader": "toxicity.models.load_model", "data": "weights"},
                     },
@@ -319,6 +334,8 @@ def main() -> None:
     subs.add_parser("prepare")
     for action in ("evaluate", "validate", "publish", "run"):
         subs.add_parser(action).add_argument("model", choices=MODELS)
+    selector = subs.add_parser("select")
+    selector.add_argument("model", choices=("auto", *MODELS))
     subs.add_parser("check").add_argument("report", type=Path)
     subs.add_parser("rollback").add_argument("version")
     args = parser.parse_args()
@@ -336,6 +353,10 @@ def main() -> None:
                     result = validate_stage(args.model)
                 if args.action in ("publish", "run"):
                     result = publish(args.model)
+                if args.action == "select":
+                    candidate = select(args.model)
+                    validate_stage(candidate)
+                    print(candidate)
                 if args.action == "rollback":
                     if Path(args.version).name != args.version:
                         raise ValueError("Неверный идентификатор версии")
