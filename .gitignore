@@ -1,0 +1,16 @@
+.venv*/
+.env
+.DS_Store
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.ty_cache/
+*.pyc
+data/cache/
+data/raw/
+data/processed/
+models/
+mlruns/
+mlartifacts/
+*.db*
+.airflow/
