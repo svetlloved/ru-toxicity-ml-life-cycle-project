@@ -1,6 +1,7 @@
 import hashlib
 import json
 import subprocess
+from importlib.metadata import version
 from pathlib import Path
 
 from dags.toxicity_release import PYTHON, dag
@@ -39,6 +40,7 @@ def main() -> None:
         blocked = run({"simulate_regression": True})
         repeat = run({})
         assert success["state"] == repeat["state"] == "success"
+        assert dag.schedule_interval is None
         assert blocked["state"] == "failed"
         assert blocked["tasks"]["validate"] == "failed"
         assert blocked["tasks"]["publish"] == "upstream_failed"
@@ -46,8 +48,9 @@ def main() -> None:
         assert repeat["after"]["model_sha256"] == success["after"]["model_sha256"]
         assert repeat["after"]["model_dir"] == success["after"]["model_dir"]
         result = {
+            "airflow_version": version("apache-airflow"),
             "dag_id": dag.dag_id,
-            "schedule": None,
+            "schedule": dag.schedule_interval,
             "downstream": {task.task_id: sorted(task.downstream_task_ids) for task in dag.tasks},
             "runs": [success, blocked, repeat],
         }

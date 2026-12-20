@@ -323,7 +323,7 @@ def publish(name: str) -> dict:
 def locked():
     import fcntl
 
-    STATE.mkdir(exist_ok=True)
+    STATE.mkdir(parents=True, exist_ok=True)
     with (STATE / "lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         yield

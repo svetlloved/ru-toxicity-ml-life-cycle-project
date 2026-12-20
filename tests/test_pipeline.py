@@ -37,3 +37,10 @@ def test_gate_checks_invalid_input_and_completeness():
     good["predictions"].pop()
     with pytest.raises(ValueError, match="размер"):
         pipeline.validate(good)
+
+
+def test_run_lock_creates_nested_airflow_state(tmp_path, monkeypatch):
+    state = tmp_path / "airflow" / "run-id"
+    monkeypatch.setattr(pipeline, "STATE", state)
+    with pipeline.locked():
+        assert (state / "lock").is_file()
