@@ -40,4 +40,4 @@ export AIRFLOW__CORE__LOAD_EXAMPLES=False
 PYTHONPATH="$PWD" .venv-airflow/bin/python orchestration/smoke.py
 ```
 
-Скрипт сохраняет `artifacts/airflow-smoke.json` после успешной проверки всех сценариев. На машине проекта установка Airflow прервалась на защитном пороге диска. Сейчас подтверждён локальный CLI pipeline, включая блокировку и повтор. [Подтверждение](../artifacts/pipeline-smoke.json)
+Скрипт запускает три прогона через `DAG.test()` в локальном Airflow. После проверок он восстанавливает версию API, которая была активна перед запуском. В отчёте сохраняются состояния задач, ссылки на прогоны MLflow и хеши весов. [Отчёт Airflow](../artifacts/airflow-smoke.json) · [Проверка CLI pipeline](../artifacts/pipeline-smoke.json)
