@@ -17,3 +17,5 @@ mlartifacts/
 .cache/
 tracking/
 logs/
+.pipeline/
+release/
