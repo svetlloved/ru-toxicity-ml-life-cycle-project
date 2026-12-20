@@ -1,8 +1,9 @@
 import hashlib
 import json
+import subprocess
 from pathlib import Path
 
-from dags.toxicity_release import dag
+from dags.toxicity_release import PYTHON, dag
 from toxicity import pipeline
 
 CURRENT = Path("release/current.json")
@@ -52,7 +53,10 @@ def main() -> None:
         }
     finally:
         if initial is not None:
-            pipeline.activate(initial)
+            subprocess.run(
+                [str(PYTHON), "-m", "toxicity.pipeline", "rollback", initial["version"]],
+                check=True,
+            )
     print(json.dumps(result, indent=2, ensure_ascii=False))
     pipeline.write(Path("artifacts/airflow-smoke.json"), result)
 
