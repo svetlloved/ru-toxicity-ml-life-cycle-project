@@ -1,12 +1,12 @@
 # Классификатор токсичности русскоязычных комментариев
 
-Вариант В. Сервис направляет потенциально токсичные комментарии в очередь ручной модерации. Модератор принимает решение по сообщению. Сравниваем символьный TF-IDF с логистической регрессией и дообученный RuBERT-tiny. Бейзлайн выбран по macro-F1 на отложенной части корпуса. [Результаты и разбор ошибок](project_passport.md#качество)
+Сервис возвращает модератору метку комментария и вероятность токсичности. Решение принимает модератор.
+
+Данные → обучение TF-IDF + LogReg и RuBERT-tiny → оценка и выпуск через CLI или Airflow с записью в MLflow → FastAPI. [Результаты](project_passport.md#качество)
 
 ## Установка и обучение
 
-Нужны Git, uv, Python 3.12 и Интернет для первой установки и скачивания данных. `uv.lock` охватывает macOS arm64, Linux x86_64 и Linux arm64. Обучение и сервис работают на CPU. Оставьте несколько ГБ для окружений и Docker.
-
-Запускайте команды из корня репозитория.
+Нужны Git, uv, Python 3.12, CPU, несколько ГБ места и Интернет для первой установки и скачивания. `uv.lock` поддерживает macOS arm64 и Linux arm64/x86_64. Для контейнера нужен Docker. Команды выполняются из корня репозитория.
 
 ```bash
 uv sync --frozen --extra rubert --extra tracking
@@ -14,7 +14,7 @@ uv run --no-sync python -m toxicity.train baseline
 uv run --no-sync python -m toxicity.train rubert
 ```
 
-Берём токсичные оригиналы и нейтральные редакции из [Russian ParaDetox](https://huggingface.co/datasets/s-nlp/ru_paradetox/tree/5ca97eb0cb200eeb490791bd38028bfca9744e10) с лицензией OpenRAIL++. Исходные веса [RuBERT-tiny](https://huggingface.co/cointegrated/rubert-tiny/tree/5441c5ea8026d4f6d7505ec004845409f1259fb1) распространяются под MIT. Код проверяет хеши, удаляет нормализованные дубли, конфликтующие метки и совпадения с dev и ручным набором. Обе модели обучаются на одной стратифицированной выборке из 6 000 текстов с seed 42. Проверка на корпусе использует 1 834 текста из официального dev. Команды обучения скачивают исходные файлы указанных ревизий в `data/cache/` и создают `models/baseline/model.joblib` и `models/rubert/model.safetensors`. Git отслеживает только вручную составленный контрольный набор `eval/cases.jsonl`. При повторном обучении укажите новый каталог через `--output-root`. Pipeline читает готовые модели из `models/`.
+Команды загружают данные и исходный чекпойнт в `data/cache/`, проверяют SHA-256 и сохраняют обученные веса в `models/`. Источники — [Russian ParaDetox, ревизия 5ca97eb](https://huggingface.co/datasets/s-nlp/ru_paradetox/tree/5ca97eb0cb200eeb490791bd38028bfca9744e10) и [RuBERT-tiny, ревизия 5441c5e](https://huggingface.co/cointegrated/rubert-tiny/tree/5441c5ea8026d4f6d7505ec004845409f1259fb1).
 
 ## Оценка, выпуск и MLflow
 
@@ -28,27 +28,18 @@ uv run --no-sync python -m toxicity.pipeline select auto
 uv run --no-sync python -m toxicity.pipeline publish baseline
 ```
 
-Кандидат публикуется первым для демонстрации отката. `select auto` выбирает среди прошедших gate по macro-F1 на dev. Публикация сверяет хеши отчёта и весов, регистрирует модель в MLflow и обновляет `release/current.json`. Повтор публикации того же отчёта использует ту же версию Registry. Повтор оценки создаёт новый run с теми же хешами при неизменных входах.
+RuBERT публикуется для проверки отката. `select auto` выбирает среди прошедших gate по macro-F1 на отложенной выборке. Бейзлайн становится активным после `publish baseline`.
 
-MLflow хранит эксперимент `Russian toxicity` в `mlflow.db`, отчёты в `mlruns/` и модель `ru-toxicity` с алиасом `champion` в Registry. Проверка прогона и алиаса:
+Для просмотра эксперимента `Russian toxicity` и Registry `ru-toxicity` запустите MLflow и откройте [локальный интерфейс](http://127.0.0.1:5000).
 
 ```bash
-uv run --no-sync python - <<'PYTHON'
-from toxicity.pipeline import EXPERIMENT, REGISTRY, tracking
-
-client = tracking()
-experiment = client.get_experiment_by_name(EXPERIMENT)
-for run in client.search_runs([experiment.experiment_id]):
-    print(run.info.run_name, run.info.run_id, run.data.metrics)
-print(client.get_model_version_by_alias(REGISTRY, "champion"))
-PYTHON
+uv tool run --python 3.12 --from mlflow==3.18.2 mlflow server \
+  --backend-store-uri sqlite:///mlflow.db --host 127.0.0.1 --port 5000
 ```
-
-Отчёты и хеши исходных проверок лежат в `artifacts/evaluations/`. При новом обучении идентификаторы runs изменятся.
 
 ## Airflow
 
-Запускайте ручной DAG `toxicity_release`, когда готовы новые веса или разметка. Шаги `prepare → evaluate → validate → publish` фиксируют входы, оценивают обе модели, проверяют порог и обновляют текущую версию. При блокировке `validate` выпуск пропускается.
+Ручной DAG `toxicity_release` выполняет `prepare → evaluate → validate → publish` после обучения обеих моделей.
 
 ```bash
 uv venv --python 3.12 .venv-airflow
@@ -65,9 +56,9 @@ export AIRFLOW__CORE__LOAD_EXAMPLES=False
 .venv-airflow/bin/airflow dags test toxicity_release
 ```
 
-Второй запуск должен завершиться блокировкой на `validate`. Повтор создаёт новый run и переиспользует веса. При необходимости восстановите прежний выпуск командой из раздела об откате. Ошибки загрузки DAG выводит `.venv-airflow/bin/airflow dags list-import-errors`. [Результаты Airflow](artifacts/airflow-smoke.json)
+Во втором запуске ожидается блокировка на `validate`. Третий повторяет выпуск с теми же весами.
 
-## API и Docker
+## API, Docker и логи
 
 ```bash
 cp .env.example .env
@@ -75,18 +66,19 @@ mkdir -p logs
 uv run --no-sync uvicorn toxicity.api:app --env-file .env --no-access-log > logs/api.jsonl
 ```
 
+Из другого терминала:
+
 ```bash
 curl -fsS http://127.0.0.1:8000/health
 curl -fsS http://127.0.0.1:8000/version
 curl -fsS http://127.0.0.1:8000/predict \
   -H 'Content-Type: application/json' -d '{"text":"Спасибо за помощь"}'
-python3 scripts/smoke.py
 tail -f logs/api.jsonl
 ```
 
-`POST /predict` принимает `text` длиной 1–2 000 символов после обрезки пробелов, без NUL. Возвращает `label` (`neutral` или `toxic`), `toxic_probability`, `version` и `request_id`. Невалидный запрос получает 422 до inference, ошибка модели — 503. `GET /version` сообщает версию и run ID. Схема API доступна по `/docs`.
+`POST /predict` принимает `text` длиной 1–2 000 символов после обрезки пробелов, без NUL. Ответ содержит `label`, `toxic_probability`, `version` и `request_id`. Невалидный ввод получает 422, ошибка модели — 503. В логах видны версия, статус, метка и время запроса.
 
-Для Docker сформируйте `release/` командами pipeline и остановите локальный API. Запустите контейнер, затем выполните `python3 scripts/smoke.py` в другом терминале. Для RuBERT используйте `--build-arg MODEL=rubert`.
+Для Docker остановите локальный API. После запуска контейнера выполните `python3 scripts/smoke.py` из другого терминала.
 
 ```bash
 docker build --build-arg MODEL=baseline -t ru-toxicity:1 .
@@ -94,7 +86,7 @@ docker run --rm --cpus=2 --memory=2g -p 127.0.0.1:8000:8000 \
   -v "$PWD/release:/app/release:ro" ru-toxicity:1
 ```
 
-## Тесты, логи и откат
+## Тесты, CI и откат
 
 ```bash
 uv run --no-sync ruff check .
@@ -106,8 +98,12 @@ uv run --no-sync python -m toxicity.pipeline check artifacts/evaluations/rubert.
 uv run --no-sync python -m toxicity.pipeline check eval/regression.json
 ```
 
-Последняя проверка должна вернуть код 1. GitHub Actions запускает проверки после push или вручную через Actions. CI использует сохранённые прогнозы и тестовый адаптер без загрузки RuBERT.
+Последняя проверка должна вернуть код 1. В GitHub Actions workflow `quality` запускается после push или вручную через **Actions → quality → Run workflow**. CI использует тестовый адаптер и сохранённые прогнозы. Команды проверены в чистом клоне с исходными файлами из кеша.
 
-При подтверждённой регрессии выберите прошлый выпуск из `release/history/`, выполните `uv run --no-sync python -m toxicity.pipeline rollback ID_ВЕРСИИ`, перезапустите API и проверьте `python3 scripts/smoke.py --expect-version ID_ВЕРСИИ`. При сбое старта проверьте `RELEASE_FILE` и каталог весов. При 422 проверьте JSON и длину текста. При ошибке скачивания проверьте сеть и доступность источников.
+Для отката выберите ID из `release/history/`, выполните `uv run --no-sync python -m toxicity.pipeline rollback ID_ВЕРСИИ`, перезапустите API и проверьте `python3 scripts/smoke.py --expect-version ID_ВЕРСИИ`. Для отката на RuBERT в Docker соберите образ с `--build-arg MODEL=rubert`.
 
-Цитаты, сарказм и замаскированные оскорбления могут классифицироваться ошибочно. Распределение коротких нейтральных редакций в обучающем наборе отличается от потока живых комментариев. [Логи, пороги мониторинга и проверка отката](project_passport.md#эксплуатация)
+## Сбои и ограничения
+
+- При сбое старта API проверьте `RELEASE_FILE` и наличие каталога весов. При 422 проверьте схему и длину текста.
+- При ошибке загрузки DAG выполните `.venv-airflow/bin/airflow dags list-import-errors`. При сбое скачивания проверьте сеть и доступность исходной ревизии.
+- Цитаты, сарказм и замаскированные оскорбления могут классифицироваться неверно. Нейтральные редакции из корпуса отличаются от живых комментариев.
